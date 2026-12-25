@@ -27,6 +27,14 @@ const server = createServer(async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  // Loopback binding alone is not an origin boundary. Accept exactly one Host
+  // header matching the advertised canonical numeric address and bound port.
+  // Check before method/path dispatch, including requests from other origins.
+  const hosts = req.headersDistinct.host;
+  if (!hosts || hosts.length !== 1 || hosts[0] !== "127.0.0.1:" + port) {
+    res.writeHead(421, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Use the advertised numeric loopback address."); return;
+  }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" });
     res.end("Method not allowed."); return;

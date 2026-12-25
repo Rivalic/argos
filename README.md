@@ -55,7 +55,7 @@ cd argos
 npm start
 ```
 
-Open <strong>http://127.0.0.1:4173</strong> in your browser. The server binds only to loopback and serves the local application files. All log parsing and rule evaluation happen in the browser, not on the server.
+Open <strong>http://127.0.0.1:4173</strong> in your browser. The server binds only to loopback and serves the local application files. Use the exact numeric URL printed in the terminal: the server requires a single Host header matching `127.0.0.1:<port>` and rejects other hosts (including `localhost`) before route or method processing. All log parsing and rule evaluation happen in the browser, not on the server.
 
 Use a different local port if necessary:
 
@@ -91,7 +91,9 @@ Use one JSON object per line. Blank lines are allowed; unknown fields and invali
 | `kind` | `auth_failure`, `auth_success`, `security_event` or `system_event` |
 | `username` | Optional string, maximum 80 characters |
 | `severity` | `info`, `low`, `medium`, `high` or `critical` |
-| `message` | Nonempty string, maximum 512 characters; no control characters |
+| `message` | Nonempty string, maximum 512 characters |
+
+Username and message evidence must be well-formed Unicode. The parser rejects C0/C1 controls (U+0000-U+001F, U+007F-U+009F); Arabic Letter Mark and LTR/RTL marks (U+061C, U+200E/U+200F); Unicode line/paragraph separators and bidi embedding/override controls (U+2028-U+202E); bidi isolates and deprecated formatting controls (U+2066-U+206F); and lone UTF-16 surrogates. Invalid records are rejected rather than silently stripped or rewritten. Ordinary right-to-left text, multilingual characters, valid surrogate pairs, and ZWJ/ZWNJ shaping are preserved.
 
 Records with invalid fields are skipped with line-numbered reasons, without echoing invalid content. An oversized file is rejected as a whole. Valid data from mixed files can still be inspected; an import with no valid events leaves the current dataset unchanged. Local import does not send the file or filename to a server.
 
@@ -124,7 +126,7 @@ Fictional fixture or user-selected NDJSON
 npm test
 ```
 
-The automated suite exercises parsing, invalid/oversized inputs, thresholds and inclusive window boundaries, source/host/account grouping, cooldown, post-failure success, supplied severity, deterministic ordering, real sample counts, filtering, pagination, and chart bucket totals. The 27-test suite also checks the loopback server content and method boundaries. The desktop browser verification exercised real filters, rule changes, alert evidence, local file import, rejected input, clear/reload and no external page requests, with layout checks at 360, 768 and 1440 pixels.
+The 29-test automated suite exercises parsing, invalid/oversized inputs, thresholds and inclusive window boundaries, source/host/account grouping, cooldown, post-failure success, supplied severity, deterministic ordering, real sample counts, filtering, pagination, and chart bucket totals. It also checks rejection of unsafe evidence formatting and ill-formed Unicode, and enforces the numeric loopback Host, content and method boundaries. The desktop browser verification exercised real filters, rule changes, alert evidence, local file import, rejected input, clear/reload and no external page requests, with layout checks at 360, 768 and 1440 pixels.
 
 ## Limitations & responsible use
 
