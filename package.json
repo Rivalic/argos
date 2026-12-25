@@ -1,0 +1,15 @@
+{
+  "name": "argos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline defensive log triage dashboard with deterministic detection rules",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

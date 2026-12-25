@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">ARGOS geometric guardian mark</title>
+<defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#a39a9f"/><stop offset="1" stop-color="#f2e7eb"/></linearGradient><radialGradient id="disc"><stop stop-color="#ef4161"/><stop offset=".37" stop-color="#a31738"/><stop offset=".8" stop-color="#310d19"/><stop offset="1" stop-color="#170b11"/></radialGradient></defs>
+<path d="M64 3 119 35v58l-55 32L9 93V35Z" fill="#110d10" stroke="#603141" stroke-width="1.5"/>
+<circle cx="64" cy="64" r="46" fill="none" stroke="#965363" stroke-width="1" stroke-dasharray="1.4 7.2"/>
+<circle cx="64" cy="64" r="35" fill="none" stroke="#64303f" stroke-width="1"/>
+<path d="M19 64C32 44 48 35 64 35s32 9 45 29c-13 20-29 29-45 29S32 84 19 64Z" fill="#170d13" stroke="url(#steel)" stroke-width="2.5"/>
+<circle cx="64" cy="64" r="21" fill="url(#disc)" stroke="#f76b85" stroke-width="1.5"/>
+<path d="M64 45v8m0 22v8M45 64h8m22 0h8" stroke="#ffacb9" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="64" cy="64" r="7" fill="#ffc0cb"/><circle cx="64" cy="64" r="2.9" fill="#fff0f4"/>
+<path d="M37 23h16m22 0h16M37 105h16m22 0h16M64 4v8m0 104v8" stroke="#ef4460" stroke-width="1.7" stroke-linecap="round"/>
+<g fill="#e47a92"><circle cx="34" cy="36" r="2.6"/><circle cx="94" cy="36" r="2.6"/><circle cx="34" cy="92" r="2.6"/><circle cx="94" cy="92" r="2.6"/><circle cx="12" cy="64" r="2.4"/><circle cx="116" cy="64" r="2.4"/></g>
+</svg>
