@@ -85,6 +85,45 @@ test('rejects invalid dates, timestamp zones, leap seconds and control character
   assert.equal(result.errors.length, invalid.length);
 });
 
+test('rejects explicit bidi controls, separators and formatting controls in evidence without echoing values', () => {
+  const codes = [
+    ...Array.from({length: 32}, (_, i) => i),
+    ...Array.from({length: 33}, (_, i) => 0x7F + i),
+    0x061C, 0x200E, 0x200F,
+    ...Array.from({length: 7}, (_, i) => 0x2028 + i),
+    ...Array.from({length: 10}, (_, i) => 0x2066 + i),
+  ];
+  for (const field of ['username', 'message']) {
+    for (const code of codes) {
+      const unsafe = 'EVIDENCE_MARKER' + String.fromCodePoint(code) + 'suffix';
+      const input = encode(record(0, {[field]: unsafe}), record(1));
+      const result = parseNDJSON(input);
+      assert.equal(result.events.length, 1, field + ' U+' + code.toString(16));
+      assert.equal(result.errors.length, 1);
+      assert.equal(result.errors[0].line, 1);
+      assert.ok(!JSON.stringify(result.errors).includes('EVIDENCE_MARKER'));
+      assert.equal(result.events[0].message, record(1).message);
+    }
+  }
+});
+
+test('rejects lone UTF-16 surrogates while preserving multilingual and supplementary evidence', () => {
+  for (const code of [0xD800, 0xDBFF, 0xDC00, 0xDFFF]) {
+    for (const field of ['username','message']) {
+      const result = parseNDJSON(encode(record(0, {[field]: 'prefix' + String.fromCharCode(code) + 'suffix'})));
+      assert.equal(result.events.length, 0);
+      assert.equal(result.errors.length, 1);
+    }
+  }
+  // Ordinary Arabic, Hebrew, Persian ZWNJ, and paired emoji with ZWJ stay intact.
+  const username = '\u0645\u062D\u0645\u062F \u05E9\u05DC\u05D5\u05DD \u0645\u06CC\u200C\u0631\u0648\u0645';
+  const message = 'Normal evidence: \u{1F469}\u200D\u{1F4BB} \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u05E2\u05D1\u05E8\u05D9\u05EA \u0939\u093F\u0928\u094D\u0926\u0940';
+  const result = parseNDJSON(encode(record(0, {username,message})));
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.events[0].username, username);
+  assert.equal(result.events[0].message, message);
+});
+
 test('rejects oversize UTF-8 text, including multibyte content, as a whole', () => {
   const ascii = 'a'.repeat(MAX_INPUT_BYTES + 1);
   const multibyte = 'é'.repeat((MAX_INPUT_BYTES / 2) + 1);

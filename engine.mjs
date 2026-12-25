@@ -15,10 +15,14 @@ const allowedFields = new Set([
   'ts', 'host', 'sourceIp', 'kind', 'username', 'severity', 'message',
 ]);
 const hostnamePattern = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
-const controls = /[\u0000-\u001F\u007F-\u009F]/u;
+// Reject explicit control/formatting characters that can reorder or split
+// evidentiary text, plus ill-formed Unicode. With the Unicode (u) flag, the
+// surrogate range matches only lone UTF-16 surrogates, not valid non-BMP pairs.
+// Ordinary RTL scripts and script-shaping ZWJ/ZWNJ characters stay intact.
+const unsafeDisplay = /[\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u2028-\u202E\u2066-\u206F\uD800-\uDFFF]/u;
 
 function validIPv4(value) {
-  if (typeof value !== 'string' || controls.test(value)) return false;
+  if (typeof value !== 'string' || unsafeDisplay.test(value)) return false;
   const segments = value.split('.');
   return segments.length === 4 && segments.every(
     (segment) => /^(?:0|[1-9]\d{0,2})$/.test(segment) && Number(segment) <= 255,
@@ -43,7 +47,7 @@ function boundedString(value, maxLength, { allowEmpty = false } = {}) {
     typeof value === 'string' &&
     value.length <= maxLength &&
     (allowEmpty || value.trim().length > 0) &&
-    !controls.test(value)
+    !unsafeDisplay.test(value)
   );
 }
 
@@ -56,17 +60,17 @@ function validateRecord(input) {
   }
   const ts = canonicalTimestamp(input.ts);
   if (!ts) return { reason: 'ts must be a valid ISO 8601 UTC timestamp ending in Z.' };
-  if (typeof input.host !== 'string' || controls.test(input.host) || !hostnamePattern.test(input.host)) {
+  if (typeof input.host !== 'string' || unsafeDisplay.test(input.host) || !hostnamePattern.test(input.host)) {
     return { reason: 'host must be 1–100 hostname characters (letters, digits, dots, underscores, hyphens).' };
   }
   if (!validIPv4(input.sourceIp)) return { reason: 'sourceIp must be an IPv4 address in dotted decimal form.' };
   if (!EVENT_KINDS.includes(input.kind)) return { reason: 'kind is not supported.' };
   if (input.username !== undefined && !boundedString(input.username, 80, { allowEmpty: true })) {
-    return { reason: 'username must be a string of at most 80 characters without control characters.' };
+    return { reason: 'username must be a string of at most 80 characters without control characters, explicit direction controls or ill-formed Unicode.' };
   }
   if (!SEVERITIES.includes(input.severity)) return { reason: 'severity is not supported.' };
   if (!boundedString(input.message, 512)) {
-    return { reason: 'message must be 1–512 characters without control characters.' };
+    return { reason: 'message must be 1–512 characters without control characters, explicit direction controls or ill-formed Unicode.' };
   }
   return {
     event: {
